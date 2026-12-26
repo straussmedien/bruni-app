@@ -17,7 +17,7 @@ html{scroll-padding-top:72px;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Nunito,system-ui,sans-serif;line-height:1.08;margin:0}
 h2{font-size:clamp(28px,4vw,42px);font-weight:900}
-a{color:inherit}img{max-width:100%;display:block}
+a{color:inherit}img{max-width:100%;height:auto;display:block}
 .band{padding-block:clamp(40px,6vw,88px);padding-inline:max(5vw,16px)}
 .wrap{max-width:1180px;margin:0 auto}
 .btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 24px;border-radius:14px;font:800 17px Nunito,sans-serif;text-decoration:none}
@@ -74,8 +74,8 @@ nav .btn{min-height:42px;padding:0 16px;background:#fff;color:var(--green);font-
       <ul class="facts"><li>Ohne Konto</li><li>Ohne Werbung</li><li>Kein Abo</li><li>Daten bleiben auf dem Handy</li></ul>
     </div>
     <div class="phones" aria-hidden="true">
-      <div class="phone back"><img src="assets/3-medizin.webp" alt="" width="540" height="1170"></div>
-      <div class="phone front"><img src="assets/1-heute.webp" alt="" width="540" height="1170"></div>
+      <div class="phone back"><img src="assets/3-medizin.webp" alt="" width="1081" height="2343"></div>
+      <div class="phone front"><img src="assets/1-heute.webp" alt="" width="1081" height="2343"></div>
     </div>
   </div>
 </header>
@@ -223,7 +223,7 @@ footer .me{margin-right:auto}
   document.getElementById('features').innerHTML = features.map(([d, t, p]) => `<div class="f">${ico(d)}<h3>${t}</h3><p>${p}</p></div>`).join('');
 
   const tour = [['1-heute', 'Heute auf einen Blick'], ['3-medizin', 'Medikamente mit Vorrat'], ['5-pflichten', 'Termine und Pflichten'], ['2-katze', 'Mehrere Tiere in einer App'], ['7-kosten', 'Kosten pro Jahr'], ['8-notfall', 'Hilfe im Notfall']];
-  document.getElementById('tour').innerHTML = tour.map(([f, c]) => `<figure><img src="assets/${f}.webp" alt="Bruni: ${c}" width="540" height="1170" loading="lazy"><figcaption>${c}</figcaption></figure>`).join('');
+  document.getElementById('tour').innerHTML = tour.map(([f, c]) => `<figure><img src="assets/${f}.webp" alt="Bruni: ${c}" width="1081" height="2343" loading="lazy"><figcaption>${c}</figcaption></figure>`).join('');
 
   const free = ['1 Tier – Hund, Katze oder ein anderes', '1 Medikament mit Erinnerung', 'Impfung, Wurmkur, Zeckenschutz', '3 eigene Termine', 'Gewicht, Tagebuch, Dokumente', 'Futterrechner und Tierarztbesuch', 'Notfall-Seite und Suchplakat', 'Allergien und Geburtstag'];
   const pro = ['Beliebig viele Tiere', 'Beliebig viele Medikamente', 'Beliebig viele eigene Termine', 'Halterpflichten & Verträge', 'Kosten-Übersicht', 'Wochen-Check mit Verlauf', 'Tierarzt-Bericht als PDF', 'Notfall- & Sitter-Pass als PDF'];
