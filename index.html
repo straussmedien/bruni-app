@@ -101,7 +101,20 @@ nav .btn{min-height:42px;padding:0 16px;background:#fff;color:var(--green);font-
 
 <style>
 .tour{background:var(--deep);color:#fff}
-.tour .row{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;margin-top:30px}
+.carousel{position:relative;margin-top:30px}
+.tour .row{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.tour .row::-webkit-scrollbar{display:none}
+.car-btn{position:absolute;top:calc(50% - 40px);width:48px;height:48px;border-radius:50%;border:0;background:#fff;color:var(--green);box-shadow:0 6px 20px rgba(0,0,0,.28);cursor:pointer;display:grid;place-items:center;transition:opacity .2s,transform .2s;z-index:2}
+.car-btn:hover{transform:scale(1.06)}
+.car-btn:focus-visible{outline:3px solid var(--warm);outline-offset:3px}
+.car-btn[disabled]{opacity:0;pointer-events:none}
+.car-btn.prev{left:-12px}.car-btn.next{right:-12px}
+.car-btn svg{width:22px;height:22px}
+.dots{display:flex;justify-content:center;gap:10px;margin-top:22px}
+.dots button{width:10px;height:10px;padding:0;border-radius:5px;border:0;background:rgba(255,255,255,.35);cursor:pointer;transition:width .25s,background .25s}
+.dots button[aria-current=true]{width:28px;background:var(--warm)}
+.dots button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media (max-width:640px){.car-btn{display:none}}
 .tour figure{flex:none;width:clamp(220px,26vw,270px);margin:0;scroll-snap-align:start}
 .tour figure img{border-radius:24px;border:8px solid #0f1412}
 .tour figcaption{font-weight:700;margin-top:12px}
@@ -111,7 +124,12 @@ nav .btn{min-height:42px;padding:0 16px;background:#fff;color:var(--green);font-
   <div class="wrap">
     <h2 id="tour-h">Für Hund, Katze, Kaninchen &amp; Co.</h2>
     <p>Hund oder Katze bekommen passende Vorlagen für Impfung, Wurmkur und Pflichten. Für Kaninchen, Pferd, Meerschweinchen und alle anderen Tiere legst du deine eigenen Termine an.</p>
-    <div class="row" id="tour"></div>
+    <div class="carousel" role="region" aria-roledescription="Karussell" aria-label="Bildschirme der App">
+      <button class="car-btn prev" type="button" aria-label="Vorheriges Bild"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="row" id="tour"></div>
+      <button class="car-btn next" type="button" aria-label="Nächstes Bild"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="dots" id="tour-dots"></div>
   </div>
 </section>
 
@@ -223,7 +241,44 @@ footer .me{margin-right:auto}
   document.getElementById('features').innerHTML = features.map(([d, t, p]) => `<div class="f">${ico(d)}<h3>${t}</h3><p>${p}</p></div>`).join('');
 
   const tour = [['1-heute', 'Heute auf einen Blick'], ['3-medizin', 'Medikamente mit Vorrat'], ['5-pflichten', 'Termine und Pflichten'], ['2-katze', 'Mehrere Tiere in einer App'], ['7-kosten', 'Kosten pro Jahr'], ['8-notfall', 'Hilfe im Notfall']];
-  document.getElementById('tour').innerHTML = tour.map(([f, c]) => `<figure><img src="assets/${f}.webp" alt="Bruni: ${c}" width="1081" height="2343" loading="lazy"><figcaption>${c}</figcaption></figure>`).join('');
+  document.getElementById('tour').innerHTML = tour.map(([f, c], i) => `<figure aria-roledescription="Bild" aria-label="${i + 1} von ${tour.length}"><img src="assets/${f}.webp" alt="Bruni: ${c}" width="1081" height="2343" loading="lazy"><figcaption>${c}</figcaption></figure>`).join('');
+  {
+    const row = document.getElementById('tour');
+    const slides = [...row.children];
+    const dots = document.getElementById('tour-dots');
+    const prev = document.querySelector('.car-btn.prev');
+    const next = document.querySelector('.car-btn.next');
+    const step = () => slides[1].offsetLeft - slides[0].offsetLeft;
+    // One dot per position the row can actually stop at (fewer on wide screens, where several slides show at once).
+    const positions = () => Math.ceil((row.scrollWidth - row.clientWidth - 4) / step()) + 1;
+    const atEnd = () => row.scrollLeft + row.clientWidth >= row.scrollWidth - 4;
+    const goTo = (i) => row.scrollTo({ left: i >= positions() - 1 ? row.scrollWidth : Math.max(0, i) * step() });
+    const current = () => (atEnd() ? positions() - 1 : Math.round(row.scrollLeft / step()));
+    let dotBtns = [];
+    const buildDots = () => {
+      const n = positions();
+      if (n === dotBtns.length) return;
+      dots.innerHTML = Array.from({ length: n }, (_, i) => `<button type="button" aria-label="Zu Bild ${i + 1} von ${tour.length}"></button>`).join('');
+      dotBtns = [...dots.children];
+      dotBtns.forEach((d, i) => d.addEventListener('click', () => goTo(i)));
+      dots.hidden = n < 2;
+    };
+    const update = () => {
+      buildDots();
+      const i = Math.min(current(), dotBtns.length - 1);
+      dotBtns.forEach((d, j) => d.setAttribute('aria-current', String(j === i)));
+      prev.disabled = row.scrollLeft <= 4;
+      next.disabled = atEnd();
+    };
+    prev.addEventListener('click', () => goTo(current() - 1));
+    next.addEventListener('click', () => goTo(current() + 1));
+    row.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(current() - 1); } if (e.key === 'ArrowRight') { e.preventDefault(); goTo(current() + 1); } });
+    row.tabIndex = 0;
+    row.setAttribute('aria-label', 'Bilder, mit Pfeiltasten blättern');
+    let t; row.addEventListener('scroll', () => { cancelAnimationFrame(t); t = requestAnimationFrame(update); }, { passive: true });
+    addEventListener('resize', update);
+    update();
+  }
 
   const free = ['1 Tier – Hund, Katze oder ein anderes', '1 Medikament mit Erinnerung', 'Impfung, Wurmkur, Zeckenschutz', '3 eigene Termine', 'Gewicht, Tagebuch, Dokumente', 'Futterrechner und Tierarztbesuch', 'Notfall-Seite und Suchplakat', 'Allergien und Geburtstag'];
   const pro = ['Beliebig viele Tiere', 'Beliebig viele Medikamente', 'Beliebig viele eigene Termine', 'Halterpflichten & Verträge', 'Kosten-Übersicht', 'Wochen-Check mit Verlauf', 'Tierarzt-Bericht als PDF', 'Notfall- & Sitter-Pass als PDF'];
